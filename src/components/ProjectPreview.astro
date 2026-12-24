@@ -1,0 +1,52 @@
+---
+import type { Project } from '../projects'
+
+interface Props {
+  project: Project
+}
+
+const { project } = Astro.props
+const { variant } = project
+const href = project.liveHref ?? project.repoHref
+const label = project.liveHref
+  ? `Open ${project.name} live demo in a new tab`
+  : `Open ${project.name} repository on GitHub in a new tab`
+---
+
+<a class:list={['preview', 'preview-' + variant]} href={href} target="_blank" rel="noopener noreferrer">
+  <span class="sr-only">{label}</span>
+  <span class="preview-scene" aria-hidden="true">
+    {variant === 'compressz' && (
+      <span class="mock-window">
+        <span class="mock-bar"><span>CompressZ</span><span>Local processing</span></span>
+        <span class="mock-drop">
+          <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M16 21V5m-6 6 6-6 6 6M5 21v5h22v-5" />
+          </svg>
+          <strong>Choose files</strong>
+          <span>Images · PDF · Video · Audio</span>
+        </span>
+      </span>
+    )}
+    {variant === 'sessionclock' && (
+      <span class="clock-scene">
+        <span>Focus session</span>
+        <strong>25:00</strong>
+        <span class="clock-track"><i></i></span>
+      </span>
+    )}
+    {variant === 'cinematch' && (
+      <span class="cinema-scene">
+        <span>Discover</span>
+        <strong>What to watch</strong>
+        <span class="posters"><i></i><i></i><i></i></span>
+      </span>
+    )}
+    {variant === 'compressf' && (
+      <span class="archive-mark">
+        <span>CF</span>
+        <span>Earlier release</span>
+      </span>
+    )}
+  </span>
+</a>

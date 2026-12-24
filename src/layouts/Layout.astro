@@ -1,10 +1,21 @@
 ---
+import '../styles/global.css'
+
 interface Props {
   title: string
   description?: string
+  noindex?: boolean
 }
-const { title, description = "ADJ builds compression tools, focus timers, and a recommendation engine — shipped from GitHub's browser editor, no local dev environment." } = Astro.props
-import '../styles/global.css'
+
+const {
+  title,
+  description = 'ADJ builds browser tools for compression, focused work and movie discovery.',
+  noindex = false,
+} = Astro.props
+
+const canonical = new URL(Astro.url.pathname, Astro.site)
+const ogImage = new URL('/og.png', Astro.site)
+const ogImageAlt = 'ADJ — independent developer. Useful tools, considered interfaces.'
 ---
 
 <!doctype html>
@@ -13,41 +24,29 @@ import '../styles/global.css'
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#101116" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical.href} />}
+    <meta property="og:site_name" content="ADJ" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {!noindex && <meta property="og:url" content={canonical.href} />}
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.href} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <title>{title}</title>
   </head>
-  <body class="bg-canvas text-ink antialiased">
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <slot />
   </body>
 </html>
-
-<style is:global>
-  /* click-to-open cursor + ripple, shared by every ProjectPreview island */
-  .pv-root {
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pv-cursor {
-    position: absolute;
-    width: 18px;
-    height: 18px;
-    margin-left: -9px;
-    margin-top: -9px;
-    border-radius: 9999px;
-    border: 2px solid white;
-    background: rgba(255, 255, 255, 0.15);
-    pointer-events: none;
-    z-index: 30;
-  }
-  .pv-ripple {
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    margin-left: -7px;
-    margin-top: -7px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, var(--color-violet), var(--color-blue));
-    pointer-events: none;
-    z-index: 20;
-    transform: scale(0);
-  }
-</style>
