@@ -1,0 +1,4 @@
+Contact: https://github.com/ADJ189/intro-/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://intro-811.pages.dev/.well-known/security.txt
