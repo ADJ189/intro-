@@ -1,95 +1,123 @@
-# ADJ — intro page
+# ADJ — developer showcase
 
-Landing page for [github.com/ADJ189](https://github.com/ADJ189). Astro + Tailwind v4, with React
-islands for the one interactive piece: click a project preview and it plays a small
-click → ripple → redirect animation before opening the real thing.
-
-No local dev environment needed to work on this — same as every other repo here, it's built entirely
-through GitHub's web editor. Clone it if you want, but you don't have to.
+A static introduction to [ADJ189](https://github.com/ADJ189) and selected
+projects, deployed at [intro-811.pages.dev](https://intro-811.pages.dev).
 
 ## Stack
 
-| | |
-|---|---|
-| Framework | [Astro](https://astro.build) (static output) |
-| Styling | [Tailwind CSS v4](https://tailwindcss.com) via `@tailwindcss/vite` |
-| Interactive islands | React 19, mounted with `client:visible` |
-| Animation | [anime.js](https://animejs.com) |
-| Fonts | Bricolage Grotesque (display), Inter (body), JetBrains Mono (labels) — self-hosted via `@fontsource` |
-| Lint | ESLint 9 flat config — `eslint-plugin-astro`, `typescript-eslint`, `eslint-plugin-react` / `react-hooks`, `eslint-plugin-jsx-a11y` |
-| Perf/a11y budget | Lighthouse CI |
-| Deploy | Cloudflare Pages, static `dist/` output |
+- **Astro** (static output) with **Tailwind CSS v4** via `@tailwindcss/vite`
+- **TypeScript** in strict mode
+- **Self-hosted fonts** via `@fontsource` (Latin subsets only)
+- **Zero client-side JavaScript**: project illustrations are static HTML/CSS
+  scenes, and every preview/link is a native link that opens in a new tab
+- **Tooling**: ESLint 9 flat config (`eslint-plugin-astro`, `typescript-eslint`,
+  `eslint-plugin-jsx-a11y`), `html-validate`, Playwright end-to-end tests
+  (Chromium, Firefox, WebKit, mobile Chromium), axe-core accessibility scans,
+  Lighthouse CI, and `npm audit`
 
-## Commands
+## Requirements
 
-```bash
-npm install
-npm run dev        # local dev server
-npm run typecheck  # astro check — 0 errors required
-npm run lint        # eslint . — 0 errors required
-npm run lint:fix    # auto-fix what's fixable
-npm run build       # -> dist/
-npm run preview     # serve the built dist/ locally
+Node.js `>= 22.23.4` and npm `>= 9.6.5` (required by Astro 7).
+
+## Run locally
+
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm run lint
+npm run build
+npm run preview
 ```
 
-All four (typecheck, lint, build, and a Lighthouse pass) run in CI on every push and PR — see
-`.github/workflows/`.
+## Quality checks
 
-## Deploy
+```sh
+npm run validate:html   # validate built HTML
+npm run test:unit       # preview server + built-output checks
+npm run test:e2e        # Playwright e2e (requires browsers, see below)
+npm run test            # build + html validation + unit + e2e
+npm run lighthouse      # Lighthouse CI against dist/ (thresholds in lighthouserc.json)
+npm run audit           # npm audit at high severity
+npm run verify          # typecheck + lint + test + lighthouse
+```
 
-Push to GitHub, connect the repo in Cloudflare Pages:
+If Playwright browsers are not installed yet:
 
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
+```sh
+npx playwright install chromium firefox webkit
+```
 
-No adapter needed — this is `output: 'static'`, so Pages just serves the `dist/` folder directly.
+`npm run lighthouse` uses Playwright's Chromium automatically; set `CHROME_PATH`
+to override it. Reports are written to `.lighthouseci/`.
+
+## Edit projects
+
+Update `src/projects.ts` for names, statuses, descriptions, technologies, and
+links. Illustrations live in `src/components/ProjectPreview.astro` and
+`src/styles/global.css`. They are illustrative scenes, not live product
+screenshots.
+
+The site URL, canonical links, Open Graph URLs, and sitemap base live in
+`astro.config.mjs`. Regenerate `public/og.png` with `npm run og` if the copy or
+branding changes.
 
 ## Project structure
 
-```
+```text
 src/
-  layouts/Layout.astro        base HTML shell, fonts, global styles
-  components/
-    Nav.astro                 sticky header
-    Hero.astro                headline + "how I build" strip
-    ProjectCard.astro         card shell: badges, repo/live links
-    ProjectPreview.tsx        the interactive piece (see below)
-    Footer.astro
-  pages/index.astro           assembles the page, holds the project data
-  styles/global.css           design tokens
+  layouts/Layout.astro          HTML shell, metadata, skip link
+  components/                   Nav, Hero, ProjectCard, ProjectPreview, Footer
+  pages/index.astro             home page
+  pages/404.astro               branded not-found page (noindex)
+  projects.ts                   project data
+  styles/global.css             OKLCH design tokens + layout styles
+public/
+  _headers                      CSP and security headers for Cloudflare Pages
+  robots.txt, sitemap.xml       crawler metadata
+  og.png, favicon.svg           social preview + icon
+  .well-known/security.txt      vulnerability disclosure contact
+tests/
+  preview.test.mjs              static/preview checks (node:test)
+  e2e/                          Playwright + axe-core tests
+scripts/
+  run-lighthouse.mjs            local Lighthouse CI runner
+  generate-og.mjs               social preview generator
 ```
 
-### `ProjectPreview.tsx`
+## Deploy
 
-Each project's preview tile is a small faithful recreation of that product's *real* interface —
-not a generic mockup — built from ADJ's actual screenshots (CompressZ, Session Clock, Cinematch).
-Colors, gradient, and type all come from what those apps actually look like.
+Cloudflare Pages builds with `npm run build` and serves `dist/`. The existing
+Pages configuration in `wrangler.toml` remains in place, and `public/_headers`
+is applied by Cloudflare Pages to serve the CSP and security headers. Update the
+site URL in `astro.config.mjs` if the production domain changes.
 
-Clicking a tile:
+## Dependency overrides
 
-1. Drops a cursor + ripple element at the click point, animated with anime.js.
-2. Fades the card slightly.
-3. Navigates to `href` once the animation completes.
+`package.json` pins a few transitive dependencies through `overrides`:
 
-Cmd/Ctrl/Shift-click or middle-click skips all of that and lets the browser handle it — the
-element is a real `<a href>` under the hood, so opening in a new tab, screen readers, and keyboard
-navigation all work normally. The decorative preview markup is `aria-hidden`; the actual accessible
-name comes from a visually-hidden label so assistive tech announces "Open CompressZ in a new tab"
-rather than reading out the mock UI's copy.
+- `@napi-rs/wasm-runtime`, `@emnapi/core`, `@emnapi/runtime`: fixes
+  `astro check` on Node 26 (the version pinned by `@astrojs/astro2tsx` fails to
+  initialise its WASM module on newer Node releases)
+- `cross-spawn`, `css-select`, `css-what`, `domutils`: pull in patched versions
+  of transitive build-time dependencies so `npm audit` stays clean
 
 ## Quality gates
 
-- **`.github/workflows/ci.yml`** — `astro check`, `eslint .`, `astro build` on every push/PR. All three must exit clean.
-- **`.github/workflows/lighthouse.yml`** — builds `dist/` and runs Lighthouse CI against it (`lighthouserc.json`). Accessibility must score ≥ 0.90 or the check fails; performance, best-practices, and SEO warn below 0.85–0.90 but don't block.
-- **`.github/dependabot.yml`** — weekly PRs for npm and GitHub Actions dependencies, with minor/patch npm bumps grouped into one PR instead of one-per-package.
-
-Last local run before shipping: typecheck 0 errors, lint 0 errors, Lighthouse 100 / 91–100 / 100 / 100
-(accessibility / performance / best-practices / SEO, 3-run median).
+- `.github/workflows/ci.yml` — installs, audits, typechecks, lints, builds,
+  validates HTML, runs preview tests, and runs Playwright e2e tests on every
+  push/PR
+- `.github/workflows/lighthouse.yml` — runs Lighthouse CI with strict
+  assertions (accessibility/SEO/best-practices 100, performance ≥ 95)
+- `.github/dependabot.yml` — weekly npm and GitHub Actions update PRs
 
 ## Known gaps
 
-- **CompressZ** and **Cinematch** cards link to their GitHub repos rather than a live URL — I don't
-  have confirmed Pages URLs for those on file. Session Clock already points at
-  `accurate-time.pages.dev`. Send the other two over and I'll wire them in.
-- Preview tiles are hand-recreated from screenshots, not live embeds or real screenshots — swap in
-  actual images if you'd rather have those.
+- CompressZ and Cinematch cards link to their GitHub repositories rather than
+  live URLs. Session Clock points at `accurate-time.pages.dev`.
+- The Cinematch GitHub repository currently redirects to `ADJ189/moodsift`.
+- Preview tiles are hand-built illustrative scenes, not real screenshots.
+
+## License
+
+GPL-2.0 — see [LICENSE](LICENSE).
