@@ -21,7 +21,7 @@
     "verify": "npm run typecheck && npm run lint && npm test && npm run lighthouse"
   },
   "dependencies": {
-    "@fontsource/bricolage-grotesque": "^5.3.2",
+    "@fontsource/bricolage-grotesque": "^6.0.0",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
